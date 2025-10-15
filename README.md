@@ -63,3 +63,4 @@ Exercice 2 (Attention niveau confirmé) :
 > 4. Ecraser la collection Liste de Liste de paires en liste de paires
 > 5. Grouper avec clé en construisant une liste des passwords correspondants avec grouping, mapping et toList()
 
+#tuto-java8
