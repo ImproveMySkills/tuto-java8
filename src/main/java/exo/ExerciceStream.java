@@ -2,10 +2,8 @@ package exo;
 
 import bean.Person;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Exercices sur les Streams Java 8.
@@ -27,7 +25,13 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public List<String> getNamesSortedByAge(final List<Person> persons) {
         //TODO
-        return new ArrayList();
+
+        return persons.stream()
+                .sorted(Comparator.comparingInt(Person::getAge))
+                .map(p -> p.nom)
+                .toList();
+
+        //return new ArrayList();
     }
 
     /**
@@ -40,7 +44,17 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public String displayNamesFromYoungestToOldest(final List<Person> persons) {
         //TODO
-        return "";
+
+        return persons.stream()
+                .sorted(Comparator.comparingInt(Person::getAge))
+                .map(p -> p.nom)
+                .collect(Collectors.joining(
+                        ", ",
+                        "Du plus jeune au plus âgé: ",
+                        "."
+                ));
+
+        //return "";
     }
 
     /**
@@ -51,7 +65,12 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public double averageAge(final List<Person> persons) {
         //TODO
-        return 0;
+
+        return persons
+                .stream()
+                .mapToInt(value -> value.getAge())
+                .average()
+                .orElse(0.0);
     }
 
     /**
@@ -62,7 +81,14 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public double averageAgeMale(final List<Person> persons) {
         //TODO
-        return 0;
+
+        return persons.stream()
+                .filter(p -> "M".equalsIgnoreCase(p.sexe))
+                .mapToInt(Person::getAge)
+                .average()
+                .orElse(0.0);
+
+        //return 0;
     }
 
     /**
@@ -74,7 +100,15 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public double averageAgeByInitial(final List<Person> persons, final String letter) {
         //TODO
-        return 0;
+
+        return persons.stream()
+                .filter(p -> p.nom != null &&
+                        p.nom.toLowerCase().startsWith(letter.toLowerCase()))
+                .mapToInt(Person::getAge)
+                .average()
+                .orElse(0.0);
+
+        //return 0;
     }
 
     /**
@@ -86,7 +120,14 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public Map<String, Double> averageAgeBySex(final List<Person> persons) {
         //TODO
-        return new HashMap<>();
+
+        return persons.stream()
+                .collect(Collectors.groupingBy(
+                        p -> p.sexe,
+                        Collectors.averagingInt(Person::getAge)
+                ));
+
+        //return new HashMap<>();
     }
 
 
@@ -99,7 +140,17 @@ public class ExerciceStream implements IExerciceStream {
     @Override
     public List<Person> getMainstreamMusicListenersJava8(final List<Person> persons){
         //TODO
-        return new ArrayList();
+
+        return persons.stream()
+
+                .filter(p -> Optional.ofNullable(p.dansMonIpod)
+                        .orElse(List.of())
+                        .stream()
+                        .anyMatch(a -> a.classement <= 10))
+                        .sorted(Comparator.comparing(p -> p.nom))
+                .toList();
+
+        //return new ArrayList();
     }
 
 

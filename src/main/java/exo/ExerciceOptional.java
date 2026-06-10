@@ -19,7 +19,14 @@ public class ExerciceOptional implements IExerciceOptional {
     @Override
     public String getNameFirstArtisteInIpod(Person person) {
         //TODO
-        return "Justin Bieber";
+
+        return Optional.ofNullable(person)
+                .map(p -> p.dansMonIpod)
+                .flatMap(list -> list.stream().findFirst())
+                .map(a -> a.nom)
+                .orElse("unknown");
+
+        //return "Justin Bieber";
     }
 
     /**
@@ -32,7 +39,14 @@ public class ExerciceOptional implements IExerciceOptional {
     @Override
     public String getNameOfChef(Person person) {
         //TODO
-        return "Say my name";
+
+        return Optional.ofNullable(person)
+                .flatMap(p -> p.chef)
+                .map(p -> p.nom)
+                .orElse("Eric");
+
+
+        //return "Say my name";
     }
 
 }

@@ -1,17 +1,51 @@
 package exo;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
  * Statistiques sur les mots de passes. Solution.
  */
 public class PasswordStats implements IPasswordStats {
+/*    // caractère spécial
+    private final Predicate<String> hasSpecialChar =
+            p -> p.chars().anyMatch(c -> !Character.isLetterOrDigit(c));
+
+    // contient chiffre
+    private final Predicate<String> hasDigit =
+            p -> p.chars().anyMatch(Character::isDigit);
+
+    // contient minuscule
+    private final Predicate<String> hasLower =
+            p -> p.chars().anyMatch(Character::isLowerCase);
+
+    // contient majuscule
+    private final Predicate<String> hasUpper =
+            p -> p.chars().anyMatch(Character::isUpperCase);
+
+    // contrainte longueur
+    private final Predicate<String> validLength =
+            p -> p != null && p.length() >= 8 && p.length() <= 20;
+
+    // interdit
+    private final Predicate<String> no666 =
+            p -> !p.contains("666");
+
+    @Override
+    public boolean isStrongPassword(String pwd) {
+        return validLength
+                .and(hasUpper)
+                .and(hasLower)
+                .and(hasDigit)
+                .and(hasSpecialChar)
+                .and(no666)
+                .test(pwd);
+    }
+    */
+
 
     /**
      * N'est pas vide.
@@ -59,7 +93,14 @@ public class PasswordStats implements IPasswordStats {
      */
     public Predicate<String> isStrongPassword =
             //TODO
-            isNotBlank;
+            isNotBlank
+                    .and(hasUppercase)
+                    .and(hasLowercase)
+                    .and(hasNumber)
+                    .and(hasSpecial)
+                    .and(isLongEnough)
+                    .and(isNotTooLong)
+                    .and(hasNoRepetition);
 
     /**
      * Est un mot de passe costaud.
@@ -81,7 +122,16 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public List<String> getAllWithNumbers(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new ArrayList<>();
+
+/*        return allPasswords.get()
+                .filter(hasDigit)
+                .toList();*/
+
+        return allPasswords.get()
+                .filter(hasNumber)
+                .toList();
+
+        //return new ArrayList<>();
     }
 
     /**
@@ -92,7 +142,23 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public List<String> getAllWithUppercaseAndLowercase(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new ArrayList<>();
+
+/*
+
+        Predicate<String> mixedCase = hasUpper.and(hasLower);
+
+        return allPasswords.get()
+                .filter(mixedCase)
+                .toList();
+*/
+
+        Predicate<String> mixedCase = hasUppercase.and(hasLowercase);
+
+        return allPasswords.get()
+                .filter(mixedCase)
+                .toList();
+
+        //return new ArrayList<>();
     }
 
     /**
@@ -103,7 +169,17 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public List<String> getAllWithSpecialChars(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new ArrayList<>();
+
+/*        return allPasswords.get()
+                .filter(hasSpecialChar)
+                .toList();*/
+
+
+        return allPasswords.get()
+                .filter(hasSpecial)
+                .toList();
+
+        //return new ArrayList<>();
     }
 
     /**
@@ -114,7 +190,19 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public List<String> getAllStrong(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new ArrayList<>();
+
+/*        Predicate<String> strong =
+                validLength.and(hasUpper).and(hasLower).and(hasDigit).and(hasSpecialChar).and(no666);
+
+        return allPasswords.get()
+                .filter(strong)
+                .toList();*/
+
+        return allPasswords.get()
+                .filter(isStrongPassword)
+                .toList();
+
+        //return new ArrayList<>();
     }
 
     /**
@@ -128,7 +216,12 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public Map<Integer, Long> countBySpecialCharPosition(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new HashMap<>();
+
+        return allPasswords.get()
+                .flatMap(p -> getIndexOfSpecialChar(p).stream())
+                .collect(Collectors.groupingBy(i -> i, Collectors.counting()));
+
+                        //return new HashMap<>();
     }
 
     /**
@@ -142,7 +235,18 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public Map<Integer, List<String>> getAllBySpecialCharPosition(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new HashMap<>();
+
+        return allPasswords.get()
+                .flatMap(p ->
+                        getIndexOfSpecialChar(p).stream()
+                                .map(i -> new AbstractMap.SimpleEntry<>(i, p))
+                )
+                .collect(Collectors.groupingBy(
+                        Map.Entry::getKey,
+                        Collectors.mapping(Map.Entry::getValue, Collectors.toList())
+                ));
+
+        //return new HashMap<>();
     }
 
     /**
@@ -157,6 +261,17 @@ public class PasswordStats implements IPasswordStats {
     @Override
     public List<String> getAllWithOnlyOneLastSpecialChar(Supplier<Stream<String>> allPasswords) {
         //TODO
-        return new ArrayList<>();
+
+
+        Predicate<String> onlyOneLastSpecial = p -> {
+            List<Integer> indexes = getIndexOfSpecialChar(p);
+            return indexes.size() == 1 && indexes.get(0) == p.length() - 1;
+        };
+
+        return allPasswords.get()
+                .filter(onlyOneLastSpecial)
+                .toList();
+
+        //return new ArrayList<>();
     }
 }

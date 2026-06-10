@@ -63,30 +63,30 @@ public class ExerciceStreamTest {
      */
     @Test
     public void validate_ex_2() {
-        //SoftAssertions Assertions = new SoftAssertions();
+        SoftAssertions softly = new SoftAssertions();
         // faire une moyenne des âges
         double moyenneAge = exo.averageAge(myHeroes);
-        Assertions.assertThat(moyenneAge).isEqualTo(30.8);
-        Assertions.assertThat(exo.averageAge(Lists.emptyList())).isEqualTo(0);
+        softly.assertThat(moyenneAge).isEqualTo(30.8);
+        softly.assertThat(exo.averageAge(Lists.emptyList())).isEqualTo(0);
 
         // faire une moyenne des âges des hommes
         double moyenneAgeHomme = exo.averageAgeMale(myHeroes);
-        Assertions.assertThat(moyenneAgeHomme).isEqualTo(33.0);
-        Assertions.assertThat(exo.averageAgeMale(Lists.emptyList())).isEqualTo(0);
+        softly.assertThat(moyenneAgeHomme).isEqualTo(33.0);
+        softly.assertThat(exo.averageAgeMale(Lists.emptyList())).isEqualTo(0);
 
         // faire une moyenne des âges des Héros commençant par 'S'
         double moyenneAgeCommencantParS = exo.averageAgeByInitial(myHeroes, "S");
-        Assertions.assertThat(moyenneAgeCommencantParS).isEqualTo(34.5);
-        Assertions.assertThat(exo.averageAgeByInitial(Lists.emptyList(), "S")).isEqualTo(0);
+        softly.assertThat(moyenneAgeCommencantParS).isEqualTo(34.5);
+        softly.assertThat(exo.averageAgeByInitial(Lists.emptyList(), "S")).isEqualTo(0);
 
         // faire une moyenne des âges des hommes et des femmes
         Map<String, Double> mapAverageAgeBySex = exo.averageAgeBySex(myHeroes);
-        Assertions.assertThat(mapAverageAgeBySex).contains(
+        softly.assertThat(mapAverageAgeBySex).contains(
                 entry("F", 22.0),
                 entry("M", 33.0));
-        Assertions.assertThat(exo.averageAgeBySex(Lists.emptyList())).isEmpty();
+        softly.assertThat(exo.averageAgeBySex(Lists.emptyList())).isEmpty();
 
-        //Assertions.assertAll();
+        softly.assertAll();
     }
 
     /**
